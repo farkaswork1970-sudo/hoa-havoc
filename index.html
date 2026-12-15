@@ -95,6 +95,15 @@
     font-family:inherit; font-weight:bold; font-size:13px; padding:5px 7px; cursor:pointer; white-space:nowrap;
   }
   .tbtn:hover{filter:brightness(1.15);}
+  /* the way out of the game itself, back to the page that sent you here */
+  #exitBtn{font-size:15px; line-height:1; padding:5px 9px;}
+  .closeX{
+    position:absolute; top:10px; right:10px; width:36px; height:36px; display:flex; align-items:center; justify-content:center;
+    background:transparent; color:var(--muted); border:2px solid var(--line); border-radius:50%;
+    font-family:inherit; font-size:18px; font-weight:bold; line-height:1; cursor:pointer;
+  }
+  .closeX:hover{color:var(--ink); border-color:var(--btnline); background:var(--panel2);}
+  #menu .panel{position:relative;}
   #aiBtn.on{background:#4a2e5a; border-color:#9668b8; color:#ecd8ff;}
   #log .ai{color:var(--logai);}
   /* the How to Play window: one fixed frame for every page, film-style line reveal */
@@ -428,6 +437,7 @@
       <button id="aiBtn" class="tbtn" title="AI assistant: advises you every month — but the board and the gossips get AI too. Toggle anytime.">🤖 OFF</button>
       <button id="helpBtn" class="tbtn" title="How to play &amp; strategy guide">❓</button>
       <button id="quitBtn" class="tbtn" title="List the house and sell. There are only three ways out: foreclosure, dissolving the board, or this.">🏷️ Sell</button>
+      <button id="exitBtn" class="tbtn" title="Leave the game and go back. Your game is saved — Resume picks it up later." aria-label="Leave the game">✕</button>
       <button id="endBtn">End Month ▶</button>
     </div>
   </div>
@@ -470,6 +480,7 @@
 
 <div id="menu" class="overlay">
   <div class="panel">
+    <button class="closeX" id="menuExitBtn" type="button" title="Leave the game and go back" aria-label="Leave the game">✕</button>
     <h1>🏠 HOA HAVOC</h1>
     <h2>A Turn-Based Game of Suburban Survival</h2>
     <p>Each month you get <b>3 actions</b>. The board plots in secret. Neighbors know things — some tell the truth, some are wearing a wire. Keep your equity above zero, and if you gather enough <b>allies, evidence, and respect</b>… vote the board out of existence.</p>
@@ -3168,6 +3179,21 @@ document.getElementById('aiBtn').addEventListener('click', () => {
   beep(880, 0.08, 'sine', 0.04);
   render(); saveGame();
 });
+
+// ================= leaving the game =================
+// The game is reached from bigspoke.ai; ✕ goes back there (or to the page that linked
+// here, if it was a BigSpoke page). A game in progress is saved first, so Resume works.
+function exitGame(){
+  saveGame();
+  let back = 'https://www.bigspoke.ai/';
+  try{
+    const r = new URL(document.referrer);
+    if (/(^|\.)bigspoke\.ai$/.test(r.hostname)) back = r.href;
+  }catch(e){}
+  location.href = back;
+}
+document.getElementById('exitBtn').addEventListener('click', exitGame);
+document.getElementById('menuExitBtn').addEventListener('click', exitGame);
 
 // ================= save / load =================
 function saveGame(){
